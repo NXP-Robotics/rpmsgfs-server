@@ -463,7 +463,7 @@ pub fn stat(export_path: &String, data: &[u8]) -> Result<(i32, Vec<u8>), Error> 
         Some(p) => p.to_str().unwrap(),
     };
     match stat_helper(path.as_str()) {
-        Ok(stat) => Ok((0, [stat, filename.as_bytes().to_vec()].concat())),
+        Ok(stat) => Ok((0, [stat, filename.as_bytes().to_vec(), vec![0]].concat())),
         Err(e) => Err(e),
     }
 }
@@ -787,6 +787,7 @@ mod test_commands {
         let path_offset = std::mem::size_of::<msgs::Stat>();
         let stat_result_filename = str_from_u8_nul_utf8(&stat_result.1[path_offset..]);
         assert_eq!(stat_result_filename, "stat_test_filename".to_string());
+        assert_eq!(*stat_result.1.last().unwrap(), 0);
     }
 
     #[parameterized(data = {
